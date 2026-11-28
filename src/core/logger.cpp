@@ -4,6 +4,8 @@
 using namespace std;
 // File persistence for savegame.txt and game_summary.txt using primitive variables
 
+//saves current game into file
+//store player position,energy,time,score,inventory,obkjectives,and room entoties
 bool saveGameStateToFile(const char* filename,
                          int playerFloor, int playerRoom,
                          int energy, int time, int score,
@@ -13,11 +15,13 @@ bool saveGameStateToFile(const char* filename,
                          const int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]){
                             ofstream file(filename);
                             if (!file) return false;
+                            if (inventoryCount < 0 || inventoryCount > MAX_INVENTORY_CAPACITY) return false;
                             file << "playerfloor " << playerFloor << endl;
                             file << "playerroom " << playerRoom << endl;
                             file << "energy " << energy << endl;
                             file << "time " << time << endl;
                             file << "score " << score << endl;
+                             file << "emergencytripsleft " << emergencyTripsLeft << endl;
                             file << "inventorycount " << inventoryCount << endl;
                             file << "inventory";
                             for (int i = 0; i < inventoryCount; i++) {file << " " << inventory[i];}
@@ -25,8 +29,12 @@ bool saveGameStateToFile(const char* filename,
                             file << "objectives";
                             for (int i = 0; i < NUM_OBJECTIVES; i++){ file << " " << objectives[i];}
                             file << endl;
-                            file << "emergencytripsleft " << emergencyTripsLeft << endl;
                             file << "entitycounts" << endl;
+                            for (int i = 0; i < NUM_FLOORS; i++) {
+                              for (int j = 0; j < ROOMS_PER_FLOOR; j++) {
+                                 if (entityCounts[i][j] < 0 || entityCounts[i][j] > MAX_ENTITIES_PER_ROOM) return false;
+                                }
+                              } 
                             for (int i = 0; i < NUM_FLOORS; i++){
                               for (int j = 0; j < ROOMS_PER_FLOOR; j++) {file << entityCounts[i][j] << " ";}
                               file << endl;
@@ -39,7 +47,52 @@ bool saveGameStateToFile(const char* filename,
                                    }
                             }
                            file.close();
+                           if (!file) return false;
                            return true;
                            }
+                
+// loads the saved game from file
+// restores  player position,energy,time,score,inventory,obkjectives,and room entities
+//checks inventory and entity counts to avoid invalid array access                         
+bool loadGameStateFromFile(const char* filename,
+                           int& playerFloor, int& playerRoom,
+                           int& energy, int& time, int& score,
+                           char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
+                           bool objectives[NUM_OBJECTIVES], int& emergencyTripsLeft,
+                           char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+                           int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]){
+                             ifstream file(filename);    
+                             if (!file) return false;
+                             char label[MAX_NAME_LEN];
+                             file >> label >> playerFloor;
+                             file >> label >> playerRoom;
+                             if (playerFloor < 1 || playerFloor > NUM_FLOORS) return false;
+                             if (playerRoom < 1 || playerRoom > ROOMS_PER_FLOOR) return false;
+                             file >> label >> energy;
+                             file >> label >> time;
+                             file >> label >> score;
+                             file >> label >> emergencyTripsLeft;
+                             file >> label >> inventoryCount;
+                             if (inventoryCount < 0 || inventoryCount > MAX_INVENTORY_CAPACITY) return false;    
+                             file >> label;
+                             for (int i = 0; i < inventoryCount; i++) {file >> inventory[i];}
+                             file >> label;
+                             for (int i = 0; i < NUM_OBJECTIVES; i++) {file >> objectives[i];}
+                             file >> label;
+                             for (int i =0; i < NUM_FLOORS; i++){
+                              for (int j = 0; j < ROOMS_PER_FLOOR; j++){ file >> entityCounts[i][j];
+                              if (entityCounts[i][j] < 0 || entityCounts[i][j] > MAX_ENTITIES_PER_ROOM) return false;}
+                             }
+                             file >> label;
+                             for (int i = 0; i < NUM_FLOORS; i++){
+                              for (int j = 0; j < ROOMS_PER_FLOOR; j++){
+                                for (int k = 0; k < entityCounts[i][j]; k++){
+                                  file >> roomEntities[i][j][k];
+                                  }}}   
+                              if (file.fail()) return false;
+                              file.close(); 
+                              return true;
+                            }
+
 
                          
