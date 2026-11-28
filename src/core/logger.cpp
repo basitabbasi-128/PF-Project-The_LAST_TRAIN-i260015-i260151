@@ -93,6 +93,25 @@ bool loadGameStateFromFile(const char* filename,
                               file.close(); 
                               return true;
                             }
+// write final summary 
+// calculate player score, remaining energy and time,completed objectives and final result
+void writeGameSummaryReport(const char* filename,
+                            int score, int remainingEnergy, int remainingTime,
+                            const bool objectives[NUM_OBJECTIVES], bool victory){
+                               ofstream file(filename);   
+                               if (!file) return;
+                               file << "--------------------------------------" << endl;
+                               file << "     THE_LAST_TRAIN_FINAL_SUMMARY     " << endl;
+                               file << "--------------------------------------" << endl;
+                               file << "score: " << score << endl;
+                               file << "remaining energy: " << remainingEnergy << endl;
+                               file << "remaining time: " << remainingTime << endl;
+                               file << "Objectives Completed:" << endl;
+                               for (int i = 0; i < NUM_OBJECTIVES; i++) {file << objectives[i] << endl;}
+                               if (victory) file << "Final result : VICTORY" << endl;
+                               else file << "Final Result: DEFEAT" << endl;
+                               file.close();
+                              }                            
 
 
                          
