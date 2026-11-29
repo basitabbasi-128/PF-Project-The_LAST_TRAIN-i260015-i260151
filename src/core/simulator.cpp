@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 #include "simulator.h"
 #include "physics.h"
 #include "switches.h"
@@ -141,3 +142,5 @@ bool handleCollectCommand(char itemSymbol, int currentFloor, int currentRoom,
                           }
                   
                   
+=======
+>>>>>>> 7f26f126942810dcc18d3eea920e55289c361410
