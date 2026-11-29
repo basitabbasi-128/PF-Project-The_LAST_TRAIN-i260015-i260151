@@ -19,3 +19,17 @@ bool verifyCabinetCode(const char* enteredCode,const bool objectives[NUM_OBJECTI
     if (objectives[1] == false ||objectives[2] == false ||objectives[3] == false) {return false;}
     if (stringEquals(enteredCode,"427")){return true;}
     return false;}
+
+bool installFuseControlPanel(char inventory[MAX_INVENTORY_CAPACITY],int& inventoryCount,bool objectives[NUM_OBJECTIVES],int& score) {
+    if (objectives[OBJ_FUSE_INSTALLED]==true){return false;}
+    int fuseIndex=-100;
+    for (int i=0;i<inventoryCount;i++){if(inventory[i]==ENT_FUSE){fuseIndex=i;
+        break;}}
+    if (fuseIndex==-100) {return false;}
+    for (int i=fuseIndex;i<inventoryCount-1;i++){inventory[i]=inventory[i + 1];}
+    inventoryCount--;
+    inventory[inventoryCount] = ENT_NONE;
+    objectives[OBJ_FUSE_INSTALLED] = true;
+    score += SCORE_INSTALL_FUSE;
+    return true;}
+ 
