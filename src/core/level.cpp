@@ -78,13 +78,14 @@ bool loadBuildingMap(const char* filename,char horizontalConn[NUM_FLOORS][ROOMS_
     while (getline(mapFile, line)) {
         int lineLength = line.length();
         bool hasRoomLabels = false;
+        int labelCount = 0;
         for (int i = 0; i + 4 < lineLength; i++) {
             if (line[i] == 'F' &&line[i + 1] >= '1' && line[i + 1] <= '5' &&line[i + 2] == '-' &&line[i + 3] == 'R' &&line[i + 4] >= '1' && line[i + 4] <= '4') {
                 currentFloor = line[i + 1] - '1';
                 int roomIndex = line[i + 4] - '1';
                 roomLabelColumn[roomIndex] = i;
-                hasRoomLabels = true;}}
-        if (hasRoomLabels) {
+                hasRoomLabels = true;labelCount++;}}
+        if (hasRoomLabels && labelCount == ROOMS_PER_FLOOR) {
             for (int room = 0; room < ROOMS_PER_FLOOR - 1; room++) {int start = roomLabelColumn[room] + 5;int end = roomLabelColumn[room + 1];
                 for (int column = start; column < end; column++) {
                     if (line[column] == 'D' ||line[column] == 'W' ||line[column] == '#' ||(line[column] == 'L' &&line[column + 1] != '1' &&line[column + 1] != '2')) {horizontalConn[currentFloor][room] = line[column];}}}
@@ -96,9 +97,9 @@ bool loadBuildingMap(const char* filename,char horizontalConn[NUM_FLOORS][ROOMS_
                 if (symbol != ENT_NONE &&
                     !stringEquals(getEntityName(symbol), "unknownentity")) {
                     int roomIndex = 0;
-                    if (column >=(roomLabelColumn[0] + roomLabelColumn[1]) / 2) {roomIndex = 1;}
-                    if (column >=(roomLabelColumn[1] + roomLabelColumn[2]) / 2) {roomIndex = 2;}
-                    if (column >=(roomLabelColumn[2] + roomLabelColumn[3]) / 2) {roomIndex = 3;}
+                    if (column >=roomLabelColumn[1] - 2) {roomIndex = 1;}
+                    if (column >=roomLabelColumn[2] - 2) {roomIndex = 2;}
+                    if (column >=roomLabelColumn[3] - 2) {roomIndex = 3;}
                     if (entityCounts[currentFloor][roomIndex] <
                         MAX_ENTITIES_PER_ROOM) {
                         int slot = entityCounts[currentFloor][roomIndex];
