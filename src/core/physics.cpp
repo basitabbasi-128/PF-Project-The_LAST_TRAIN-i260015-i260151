@@ -7,22 +7,50 @@
 static const char STAIRS_CONN = 'S';
 static const char LIFT1_CONN = '1';
 static const char LIFT2_CONN = '2';
+
 // check if two rooms are connected and gives the connection type
-bool isDirectlyConnected (int fromF, int fromR, int toF, int toR,
+// it also identifies doors windows chairs and lift
+bool isDirectlyConnected(int fromF, int fromR, int toF, int toR,
                          const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1],
-                         char& outConnType)
-                         {
-                            if (fromF < 1 || fromF > NUM_FLOORS) return false;
-                            if (fromR < 1 || fromR > ROOMS_PER_FLOOR) return false;
-                            if (toR < 1 || toR > ROOMS_PER_FLOOR) return false;
-                            if (fromF != toF) return false;
-                            if (fromR - toR != 1 && fromR - toR != -1) return false;
-                            int index;
-                            if (fromR < toR) index = fromR - 1;
-                            else index = toR - 1;
-                            outConnType = horizontalConn[fromF - 1][index];    
-                            return true;    
+                         char& outConnType) {
+
+                         outConnType = CONN_NONE;
+                         if (fromF < 1 || fromF > NUM_FLOORS ||
+                         toF < 1 || toF > NUM_FLOORS ||
+                         fromR < 1 || fromR > ROOMS_PER_FLOOR ||
+                         toR < 1 || toR > ROOMS_PER_FLOOR) {
+                         return false; }
+                       // checks connections between adjacent rooms on the same floor
+                         if (fromF == toF && (fromR + 1 == toR || toR + 1 == fromR)) {
+                         int roomIndex = fromR - 1;
+                         if (toR < fromR)
+                         roomIndex = toR - 1;
+                         outConnType = horizontalConn[fromF - 1][roomIndex];
+                         if (outConnType == CONN_NONE || outConnType == CONN_SOLID_WALL) return false;
+
+                         return true;
                          }
+                        // checks connection between stairs
+                       if (fromR == 1 && toR == 1) {
+                       if ((fromF == 1 && toF == 2) || (fromF == 2 && toF == 1) ||
+                       (fromF == 2 && toF == 3) || (fromF == 3 && toF == 2) ||
+                       (fromF == 4 && toF == 5) || (fromF == 5 && toF == 4)) {
+                       outConnType = 'S';
+                       return true; }}
+                       // checks Lift 1 connection
+                      if ((fromF == 1 && fromR == 2 && toF == 2 && toR == 3) || (fromF == 2 && fromR == 3 && toF == 1 && toR == 2)) {
+                      outConnType = '1';
+                      return true;}
+                      // checks Lift 2 connection
+                     if (fromR == 4 && toR == 4 && fromF != toF) {
+                     bool validFromFloor = (fromF == 2 || fromF == 4 || fromF == 5);
+                     bool validToFloor = (toF == 2 || toF == 4 || toF == 5);
+                     if (validFromFloor && validToFloor) {
+                     outConnType = '2';
+                    return true;}}
+
+                    return false;
+                    }
 
                          // takes coonection type and checks if palyer is allowed to pass through it or not, it also checks required items in inventory,remaining emergency trips, if lift 2 is operational
 bool canTraverse(int targetFloor, int targetRoom, char connType,
