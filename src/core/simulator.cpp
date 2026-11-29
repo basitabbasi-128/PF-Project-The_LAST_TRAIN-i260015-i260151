@@ -202,7 +202,8 @@ cout << "       THE LAST TRAIN" << endl;
 cout << "==================================" << endl;
 cout << "Mission started" << endl;
 bool run = true;
-while (run) {cout << "Current Floor: " << playerFloor << endl;
+while (run) {renderAsciiBuilding(playerFloor, playerRoom);
+cout << "Current Floor: " << playerFloor << endl;
 cout << "Current Room: " << playerRoom << endl;
 cout << "Energy: " << energy << endl;
 cout << "Time: " << time << endl;
@@ -267,7 +268,6 @@ if (checkEndConditions(energy, time, objectives)){ run = false;}
 }
 bool victory = objectives[OBJ_MISSION_WON];
 writeGameSummaryReport(summaryFileName, score, energy,time, objectives, victory);
-
 }
 
                   
