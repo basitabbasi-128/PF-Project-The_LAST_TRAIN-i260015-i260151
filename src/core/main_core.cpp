@@ -3,6 +3,7 @@
 #include "logger.h"
 #include "viewer_iface.h"
 #include <iostream>
+using namespace std;
 
 int main() {
     // Player State Primitives
@@ -28,19 +29,30 @@ int main() {
     const char* initStateFile = "data/initial-state.txt";
 
     if (!loadBuildingMap(mapFile, horizontalConn, roomEntities, entityCounts)) {
-        std::cerr << "Error: Could not load " << mapFile << "\n";
+        cerr << "Error: Could not load " << mapFile << "\n";
         return 1;
     }
 
     if (!loadInitialState(initStateFile, playerFloor, playerRoom, energy, time, score,
                           inventory, inventoryCount, objectives, emergencyTripsLeft)) {
-        std::cerr << "Error: Could not load " << initStateFile << "\n";
-        return 1;
-    }
+        cerr << "Error: Could not load " << initStateFile << "\n";
+        return 1;}
+    do {
+        cout << "Choose a starting floor (1-" << NUM_FLOORS << "): ";
+        cin >> playerFloor;
 
-    std::cout << "===========================================\n";
-    std::cout << " THE LAST TRAIN - SIMULATION INITIALIZED   \n";
-    std::cout << "===========================================\n";
+        cout << "Choose a room (1-" << ROOMS_PER_FLOOR << "): ";
+        cin >> playerRoom;
+
+        if (!validateStartingRoom(playerFloor, playerRoom, horizontalConn)) {
+            cout << "That floor or room number is invalid. Try again.\n";}
+
+    } while (!validateStartingRoom(playerFloor, playerRoom, horizontalConn));
+
+
+    cout << "===========================================\n";
+    cout << " THE LAST TRAIN - SIMULATION INITIALIZED   \n";
+    cout << "===========================================\n";
 
     runSimulation(playerFloor, playerRoom, energy, time, score,
                   inventory, inventoryCount, objectives, emergencyTripsLeft,
