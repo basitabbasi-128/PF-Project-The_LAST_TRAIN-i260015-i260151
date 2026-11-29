@@ -1,18 +1,30 @@
 #include "viewer_iface.h"
 #include "util.h"
 #include <iostream>
+#include <fstream>
+#include <cstring>
 #include "level.h"
 using namespace std;
 
 void renderAsciiBuilding(int playerFloor, int playerRoom) {
-    cout << "    BUILDING MAP      ";
-for (int floor = NUM_FLOORS; floor >= 1; floor--) {
-    cout << "Floor " << floor << ": ";
-    for (int room = 1; room <= ROOMS_PER_FLOOR; room++) {
-        cout << "[R" << room;
-        if (floor == playerFloor && room == playerRoom) {cout << ":P";}
-        cout << "] ";}
-cout << endl;}}
+    ifstream mapFile("data/building.txt");
+    if (!mapFile.is_open()) {cout << "Map file data/building.txt not found.\n";
+    return;}
+    char line[256];
+    cout << endl;
+    while (mapFile.getline(line, sizeof(line))) {
+        int length = strlen(line);
+        while (length > 0 && line[length - 1] == '\r') {line[--length] = '\0';}
+        int labelCount = 0;
+        for (int i = 0; i + 4 < length; i++) {
+            if (line[i] == 'F' && line[i + 2] == '-' && line[i + 3] == 'R' && line[i + 1] >= '1' && line[i + 1] <= '5' && line[i + 4] >= '1' && line[i + 4] <= '4') {labelCount++;}}
+        if (labelCount == ROOMS_PER_FLOOR) {
+            for (int i = 1; i + 5 < length; i++) {
+                if (line[i] == 'F' && line[i + 2] == '-' && line[i + 3] == 'R' && line[i + 1] - '0' == playerFloor && line[i + 4] - '0' == playerRoom) {line[i - 1] = '>';
+                line[i + 5] = '<';}}}
+        cout << line << endl;}
+    cout << "\n  >Fx-Ry< = your current position\n" << endl;
+    mapFile.close();}
 
 
 void renderDashboard(int playerFloor, int playerRoom, int energy, int time, int score,const char inventory[MAX_INVENTORY_CAPACITY],int inventoryCount, int emergencyTripsLeft) {
