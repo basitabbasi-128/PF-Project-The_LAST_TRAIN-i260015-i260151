@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #include "simulator.h"
 #include "physics.h"
 #include "switches.h"
@@ -181,12 +180,94 @@ bool handleUnlockCabinetCommand(const char* code,int currentFloor,int currentRoo
     if (!foundControlPanel || objectives[OBJ_CABINET_UNLOCKED]) {return false;}
     if (!verifyCabinetCode(code, objectives)) {return false;}
     objectives[OBJ_CABINET_UNLOCKED] = true;
-    score += SCORE_CABINET_UNLOCK;
+    score = score + SCORE_CABINET_UNLOCK;
     return true;}
 
 bool checkEndConditions(int energy, int time, const bool objectives[NUM_OBJECTIVES]) {
     if (energy <= 0 || time <= 0) {return true;}
     if (objectives[OBJ_MISSION_WON] ||objectives[OBJ_MISSION_FAILED]) {return true;}
     return false;}
+
+// controls player actions, state of game, and mission progress and runs main game
+void runSimulation(int& playerFloor, int& playerRoom,
+                   int& energy, int& time, int& score,
+                   char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
+                   bool objectives[NUM_OBJECTIVES], int& emergencyTripsLeft,
+                   char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1],
+                   char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+                   int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]){
+                     
+cout << "==================================" << endl;
+cout << "       THE LAST TRAIN" << endl;
+cout << "==================================" << endl;
+cout << "Mission started" << endl;
+bool run = true;
+while (run) {cout << "Current Floor: " << playerFloor << endl;
+cout << "Current Room: " << playerRoom << endl;
+cout << "Energy: " << energy << endl;
+cout << "Time: " << time << endl;
+cout << "Score: " << score << endl;
+
+cout << endl;
+cout << "1. Move" << "  ";
+cout << "2. Inspect" << "  ";
+cout << "3. Collect" << "  ";
+cout << "4. Use Item" <<"  ";
+cout << "5. Unlock Cabinet" << "  ";
+cout << "6. Save Game" << "  ";
+cout << "7. Load Game" <<"  ";
+cout << "8. Exit" << endl;
+int choice;
+cout << "Enter your choice: ";
+cin >> choice;
+if (choice == 8) {run = false;}
+else if (choice < 1 || choice > 8) {
+cout << "Invalid choice. try again" << endl;}
+else if (choice == 1) {
+    int targetFloor, targetRoom;
+    cout << "Enter target floor: ";
+    cin >> targetFloor;
+    cout << "Enter target room: ";
+    cin >> targetRoom;
+    handleMoveCommand(targetFloor, targetRoom, playerFloor, playerRoom,energy, time,horizontalConn,inventory, inventoryCount, emergencyTripsLeft, objectives[OBJ_LIFT2_ACTIVE]);
+}
+else if (choice == 2) {
+handleInspectCommand(playerFloor, playerRoom, energy, time, roomEntities, entityCounts[playerFloor - 1][playerRoom - 1],objectives, score);
+}
+else if (choice == 3) {
+char itemSymbol;
+cout << "Enter item symbol to collect: ";
+cin >> itemSymbol;
+handleCollectCommand(itemSymbol, playerFloor, playerRoom, energy, time, score, roomEntities, entityCounts[playerFloor - 1][playerRoom - 1], inventory, inventoryCount, objectives);
+}
+else if (choice == 4) {
+char itemSymbol;
+cout << "Enter item symbol to use: ";
+cin >> itemSymbol;
+handleUseCommand(itemSymbol, playerFloor, playerRoom, energy, time, score, inventory, inventoryCount, objectives);
+}
+else if (choice == 5) {
+char code[10];
+cout << "Enter cabinet code: ";
+cin >> code;
+handleUnlockCabinetCommand(code, playerFloor, playerRoom,objectives, score, roomEntities, entityCounts[playerFloor - 1][playerRoom - 1]);
+}
+else if (choice == 6) {
+    if (saveGameStateToFile(saveFileName, playerFloor, playerRoom, energy, time, score,inventory, inventoryCount, objectives, emergencyTripsLeft, roomEntities, entityCounts)) {
+    cout << "Game saved successfully" << endl;}
+    else {cout << "Unable to save game" << endl;}
+}
+else if (choice == 7) {
+    if (loadGameStateFromFile(saveFileName, playerFloor, playerRoom, energy, time, score, inventory, inventoryCount, objectives, emergencyTripsLeft, roomEntities, entityCounts)) {
+        cout << "Game loaded successfully" << endl; }
+    else {
+        cout << "Unable to load game" << endl; }
+}
+if (checkEndConditions(energy, time, objectives)){ run = false;}
+}
+bool victory = objectives[OBJ_MISSION_WON];
+writeGameSummaryReport(summaryFileName, score, energy,time, objectives, victory);
+
+}
 
                   
