@@ -33,27 +33,24 @@ bool saveGameStateToFile(const char* filename,
                             for (int i = 0; i < NUM_FLOORS; i++) {
                               for (int j = 0; j < ROOMS_PER_FLOOR; j++) {
                                  if (entityCounts[i][j] < 0 || entityCounts[i][j] > MAX_ENTITIES_PER_ROOM) return false;
-                                }
-                              } 
+                                }} 
                             for (int i = 0; i < NUM_FLOORS; i++){
                               for (int j = 0; j < ROOMS_PER_FLOOR; j++) {file << entityCounts[i][j] << " ";}
-                              file << endl;
-                            }
+                              file << endl;}
                             file << "roomentities" <<  endl;
                             for (int i = 0; i < NUM_FLOORS; i++){
                                 for (int j = 0; j < ROOMS_PER_FLOOR; j++){
                                     for (int k = 0; k < entityCounts[i][j]; k++){file << roomEntities[i][j][k] << " ";}
                                     file << endl;
                                    }
-                            }
+                             }
                            file.close();
                            if (!file) return false;
                            return true;
                            }
-                
-// loads the saved game from file
-// restores  player position,energy,time,score,inventory,obkjectives,and room entities
-//checks inventory and entity counts to avoid invalid array access                         
+      // it loads the saved game from file
+//  it restores  player position,energy,time,score,inventory,obkjectives,and room entities
+// it checks inventory and entity counts to avoid invalid array access                         
 bool loadGameStateFromFile(const char* filename,
                            int& playerFloor, int& playerRoom,
                            int& energy, int& time, int& score,
@@ -94,7 +91,7 @@ bool loadGameStateFromFile(const char* filename,
                               return true;
                             }
 // write final summary 
-// calculate player score, remaining energy and time,completed objectives and final result
+//  it calculate player score, remaining energy and time,completed objectives and final result
 void writeGameSummaryReport(const char* filename,
                             int score, int remainingEnergy, int remainingTime,
                             const bool objectives[NUM_OBJECTIVES], bool victory){
@@ -107,7 +104,13 @@ void writeGameSummaryReport(const char* filename,
                                file << "remaining energy: " << remainingEnergy << endl;
                                file << "remaining time: " << remainingTime << endl;
                                file << "Objectives Completed:" << endl;
-                               for (int i = 0; i < NUM_OBJECTIVES; i++) {file << objectives[i] << endl;}
+                               static const char* objectiveNames[NUM_OBJECTIVES] = {
+                                   "Master Key collected", "Clue digit 4 found", "Clue digit 2 found", "Clue digit 7 found",
+                                   "Cabinet unlocked (427)", "Train Key acquired", "Fuse collected", "Fuse installed",
+                                   "Lift Pass collected", "Lift 2 active", "Passenger rescued", "Cat Carrier collected",
+                                   "Cat secured", "Train prepared and boarded", "Mission won", "Mission failed"};
+                               for (int i = 0; i < NUM_OBJECTIVES; i++) {
+                                   file << (objectives[i] ? "[X] " : "[ ] ") << objectiveNames[i] << endl;}
                                if (victory) file << "Final result : VICTORY" << endl;
                                else file << "Final Result: DEFEAT" << endl;
                                file.close();

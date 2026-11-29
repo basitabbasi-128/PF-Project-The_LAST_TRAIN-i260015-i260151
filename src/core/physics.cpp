@@ -3,7 +3,7 @@
 #include "switches.h"
 // Movement validation and resource adjustments without structures
 
-// Connection types used only by this file
+// these connection types are only used by this file 
 static const char STAIRS_CONN = 'S';
 static const char LIFT1_CONN = '1';
 static const char LIFT2_CONN = '2';
@@ -38,7 +38,9 @@ bool isDirectlyConnected(int fromF, int fromR, int toF, int toR,
                        outConnType = 'S';
                        return true; }}
                        // checks Lift 1 connection
-                      if ((fromF == 1 && fromR == 2 && toF == 2 && toR == 3) || (fromF == 2 && fromR == 3 && toF == 1 && toR == 2)) {
+                      bool fromLift1Room = (fromR == 2 || fromR == 3);
+                      bool toLift1Room = (toR == 2 || toR == 3);
+                      if (((fromF == 1 && toF == 2) || (fromF == 2 && toF == 1)) && fromLift1Room && toLift1Room) {
                       outConnType = '1';
                       return true;}
                       // checks Lift 2 connection
@@ -74,22 +76,18 @@ void applyResourceDelta(int& energy, int& time, int deltaEnergy, int deltaTime){
   energy = clampInt(energy + deltaEnergy, 0, MAX_ENERGY);
   time = clampInt(time + deltaTime, 0, MAX_TIME);
 }
-
 //updates players score by adding or subtracting the given score
 void applyScoreDelta(int& score, int deltaScore){
   score = score + deltaScore;
 }
-
 //checks if the particular item exists in palyers inventory
 bool hasItem(const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount, char itemSymbol){
   int i = 0;
   while (i < inventoryCount){
     if (inventory[i] == itemSymbol) return true;
-    i++;
-  }
+    i++; }
 return false;
 }
-
 //adds item in players inventory and increses inventory count 
 bool addItem(char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount, char itemSymbol){
   if (inventoryCount >= MAX_INVENTORY_CAPACITY) return false;
@@ -97,15 +95,13 @@ bool addItem(char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount, char i
   inventoryCount++;
   return true;
 }
-
 // it removes a particular item from players inventory
 bool removeItem(char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount, char itemSymbol){
   for (int i = 0; i < inventoryCount; i++){
     if (inventory[i] == itemSymbol){
       for (int j = i; j < inventoryCount - 1; j++) inventory[j] = inventory[j+1];
       inventoryCount--;
-      return true;
-    }
+      return true;}
   }
   return false;
 }
